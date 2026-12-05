@@ -162,7 +162,27 @@
     font-weight: bold;
     color: #a5d6a7;
 }
-
+/* ---- Aide pour activer les notifications ---- */
+.qdj .qdjHelp{
+    margin-top: 14px;
+    text-align: left;
+}
+.qdj .qdjHelp summary{
+    cursor: pointer;
+    font-weight: bold;
+}
+.qdj .qdjHelp h3{
+    margin: 14px 0 4px 0;
+    font-size: 1em;
+    color: #ffeb3b;
+}
+.qdj .qdjHelp ol{
+    margin: 4px 0;
+    padding-left: 22px;
+}
+.qdj .qdjHelp li{
+    margin: 3px 0;
+}
 @media screen and (min-width: 800px){
     .qdj main{
         padding: 90px 20px 60px 20px;

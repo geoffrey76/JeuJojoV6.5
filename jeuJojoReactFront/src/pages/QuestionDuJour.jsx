@@ -205,6 +205,39 @@ const QuestionDuJour = () => {
                     {pushMessage && <p className="qdjInfo" role="status">{pushMessage}</p>}
                     <p className="qdjPrivacy">Aucune adresse e-mail n'est demandée : seul un identifiant technique de ton navigateur est conservé,
                         et il est supprimé quand tu te désabonnes.</p>
+                    <details className="qdjHelp">
+                        <summary>Comment activer les notifications sur ton appareil ?</summary>
+
+                        <h3>📱 iPhone et iPad (iOS 16.4 ou plus récent)</h3>
+                        <p>Sur iPhone, les notifications ne fonctionnent que si le site est installé sur l'écran d'accueil.</p>
+                        <ol>
+                            <li>Ouvre ce site dans <b>Safari</b>.</li>
+                            <li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li>
+                            <li>Fais défiler la liste et touche <b>« Sur l'écran d'accueil »</b>, puis <b>« Ajouter »</b>.</li>
+                            <li>Quitte Safari et ouvre le site avec la <b>nouvelle icône</b> de ton écran d'accueil.</li>
+                            <li>Va sur « Question du jour », touche <b>« Me prévenir chaque jour »</b> et choisis <b>« Autoriser »</b>.</li>
+                        </ol>
+                        <p>Si tu ne vois pas « Sur l'écran d'accueil », touche « Afficher plus » ou fais défiler le menu. Les libellés peuvent varier un peu selon la version d'iOS.</p>
+
+                        <h3>🤖 Téléphone ou tablette Android</h3>
+                        <ol>
+                            <li>Ouvre ce site dans <b>Chrome</b> (ou Samsung Internet).</li>
+                            <li>Touche <b>« Me prévenir chaque jour »</b> et choisis <b>« Autoriser »</b>.</li>
+                        </ol>
+                        <p>Il n'y a rien à installer. Si tu as refusé par erreur, touche le cadenas à gauche de l'adresse, ouvre les paramètres du site et autorise les notifications.</p>
+
+                        <h3>💻 Ordinateur (Windows, Mac, Linux)</h3>
+                        <ol>
+                            <li>Utilise <b>Chrome, Edge, Firefox</b> ou <b>Safari</b> (macOS 13 ou plus récent).</li>
+                            <li>Clique sur <b>« Me prévenir chaque jour »</b> et autorise dans la fenêtre qui s'affiche.</li>
+                        </ol>
+                        <p>Si aucune notification n'apparaît, vérifie dans les réglages de ton ordinateur que les notifications de ton navigateur sont autorisées, et que le mode « Ne pas déranger » (ou « Concentration » sur Mac) est désactivé.</p>
+
+                        <h3>🛑 Pour arrêter</h3>
+                        <p>Reviens sur cette page et touche <b>« Me désabonner »</b>. Tu peux aussi couper les notifications dans les paramètres du site, depuis ton navigateur.</p>
+
+                        <p><i>Chaque appareil et chaque navigateur doivent être activés séparément : si tu utilises un téléphone et un ordinateur, répète la démarche sur les deux.</i></p>
+                    </details>
                 </section>
 
                 {archive.length > 0 && (
