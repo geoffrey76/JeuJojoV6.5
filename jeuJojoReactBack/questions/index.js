@@ -4,7 +4,7 @@
 import { RAW_QUESTIONS } from './data.js';
 
 // Premier jour de la série (la question n° 1 est posée ce jour-là). À modifier le jour du lancement.
-export const START_DATE = '2026-12-07';
+export const START_DATE = '2026-12-15';
 export const TIME_ZONE = 'Europe/Brussels';
 
 // Transforme une ligne de la banque en question complète, la bonne réponse étant placée en A, B ou C à tour de rôle

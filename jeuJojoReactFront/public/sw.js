@@ -17,6 +17,7 @@ self.addEventListener('push', (event) => {
       body: data.body || '',
       icon: '/icons/icon-192.png',
       tag: data.tag, // une notification du même jour remplace la précédente au lieu de s'ajouter
+      renotify: true, // et elle sonne / s'affiche de nouveau, au lieu de remplacer l'ancienne en silence
       data: { url: data.url || '/questionDuJour' },
     }),
   );

@@ -32,11 +32,23 @@ let tirScores = null; // collection Mongo du Tir spatial (top 10)
 let pushSubs = null; // abonnements aux notifications de la question du jour
 let pushSends = null; // un document par jour déjà envoyé (évite les doubles envois)
 
+// Au réveil du service (Render gratuit), le serveur répond avant que MongoDB soit connecté :
+// les routes des notifications attendent donc la connexion au lieu de répondre « indisponible » tout de suite.
+let markDbReady;
+const dbReady = new Promise((resolve) => { markDbReady = resolve; });
+async function waitForDb(maxMs = 25_000) {
+  if (pushSubs && pushSends) return true;
+  let timer;
+  await Promise.race([dbReady, new Promise((resolve) => { timer = setTimeout(resolve, maxMs); })]);
+  clearTimeout(timer);
+  return Boolean(pushSubs && pushSends);
+}
+
 async function connectDb() {
   try {
     const client = new MongoClient(mongoUri, { serverApi: ServerApiVersion.v1 });
     await client.connect();
-    const db = client.db('jeuJojo');
+    const db = client.db(process.env.MONGODB_DB || 'jeuJojo'); // MONGODB_DB : base séparée pour les essais en local
     scores = db.collection('memory1Player');
     tirScores = db.collection('tirSpatial');
     // Index pour trier vite le classement ; sans gravité s'il échoue
@@ -44,6 +56,7 @@ async function connectDb() {
     pushSubs = db.collection('pushSubscriptions');
     pushSends = db.collection('pushSends');
     pushSubs.createIndex({ endpoint: 1 }, { unique: true }).catch((error) => console.error('Index pushSubscriptions :', error.message));
+    markDbReady();
     console.log('Connecté avec succès à MongoDB');
   } catch (error) {
     console.error('Erreur de connexion à MongoDB :', error.message);
@@ -246,7 +259,7 @@ const pushLimiter = rateLimit({
 app.get('/api/push/key', (req, res) => res.json({ key: vapidReady() ? process.env.VAPID_PUBLIC_KEY : null }));
 
 app.post('/api/push/subscribe', pushLimiter, async (req, res) => {
-  if (!pushSubs) return dbUnavailable(res);
+  if (!(await waitForDb())) return dbUnavailable(res);
   if (!vapidReady()) return res.status(503).json({ message: "Les notifications ne sont pas encore configurées sur ce site." });
   const subscription = cleanSubscription(req.body?.subscription);
   if (!subscription) return res.status(400).json({ message: 'Abonnement invalide.' });
@@ -280,7 +293,7 @@ app.post('/api/push/subscribe', pushLimiter, async (req, res) => {
 });
 
 app.post('/api/push/unsubscribe', pushLimiter, async (req, res) => {
-  if (!pushSubs) return dbUnavailable(res);
+  if (!(await waitForDb())) return dbUnavailable(res);
   const endpoint = req.body?.endpoint;
   if (typeof endpoint !== 'string' || endpoint.length > 1024) return res.status(400).json({ message: 'Adresse invalide.' });
   try {
@@ -304,7 +317,7 @@ function isCronAuthorized(req) {
 app.post('/api/push/send-daily', async (req, res) => {
   if (!process.env.CRON_SECRET) return res.status(503).json({ message: "CRON_SECRET n'est pas défini sur le serveur." });
   if (!isCronAuthorized(req)) return res.status(401).json({ message: 'Non autorisé.' });
-  if (!pushSubs || !pushSends) return dbUnavailable(res);
+  if (!(await waitForDb())) return dbUnavailable(res);
   if (!vapidReady()) return res.status(503).json({ message: 'Clés VAPID manquantes.' });
 
   const date = brusselsDate();
@@ -325,7 +338,12 @@ app.post('/api/push/send-daily', async (req, res) => {
     const subscriptions = await pushSubs.find({}).toArray();
     const result = await runDailySend({
       subscriptions,
-      send: (sub) => webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 12 * 3600, timeout: 10_000 }),
+      send: (sub) => webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 12 * 3600, timeout: 10_000 })
+        .catch((error) => {
+          // On note la raison du refus dans les journaux de Render (sans l'adresse de l'abonné, qui est personnelle)
+          console.error('Notification refusée :', error.statusCode || '', String(error.body || error.message).slice(0, 200));
+          throw error;
+        }),
       remove: (sub) => pushSubs.deleteOne({ _id: sub._id }),
     });
     await pushSends.updateOne({ _id: date }, { $set: { finishedAt: new Date(), ...result } });
@@ -334,6 +352,19 @@ app.post('/api/push/send-daily', async (req, res) => {
     console.error('Envoi quotidien :', error.message);
     if (claimed) await pushSends.deleteOne({ _id: date }).catch(() => {}); // permet de réessayer
     res.status(500).json({ message: "Erreur pendant l'envoi." });
+  }
+});
+
+// Nombre d'abonnés aux notifications (protégé par le même mot de passe que l'envoi quotidien)
+app.get('/api/push/stats', async (req, res) => {
+  if (!process.env.CRON_SECRET) return res.status(503).json({ message: "CRON_SECRET n'est pas défini sur le serveur." });
+  if (!isCronAuthorized(req)) return res.status(401).json({ message: 'Non autorisé.' });
+  if (!(await waitForDb())) return dbUnavailable(res);
+  try {
+    res.json({ subscribers: await pushSubs.countDocuments({}) });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({ message: 'Erreur serveur.' });
   }
 });
 
