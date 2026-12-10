@@ -68,3 +68,9 @@ npm --prefix jeuJojoReactFront test
 4. Un deuxième appel le même jour n'envoie rien (`alreadySent`). Pour forcer un nouvel envoi : ajouter `?force=1` à l'adresse.
 
 Sur iPhone, les notifications ne marchent que si le site a été ajouté à l'écran d'accueil (iOS 16.4 minimum).
+
+## Déco de Noël
+
+- Une guirlande sous l'en-tête et quelques flocons, du 1er décembre au 6 janvier ; ensuite elle disparaît toute seule (`src/lib/christmas.js`).
+- Un petit bouton « Déco : oui / non » dans le pied de page permet de la retirer (choix gardé sur l'appareil). Pas de neige sur le tir spatial ; pas de neige ni de scintillement pour les personnes qui demandent moins d'animations.
+- Pour la retirer pour de bon : supprimer `<ChristmasDecor />` dans `App.jsx` et `<DecorToggle />` dans `Footer.jsx`.

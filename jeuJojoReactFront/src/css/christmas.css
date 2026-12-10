@@ -1,0 +1,114 @@
+/* Déco de Noël : discrète, purement décorative (aria-hidden) et sans effet sur les clics (pointer-events: none).
+   Elle n'apparaît que du 1er décembre au 6 janvier (voir src/lib/christmas.js). */
+.xmasDecor,
+.xmasGarland,
+.xmasSnow{
+    pointer-events: none;
+}
+
+/* ---- Guirlande accrochée sous l'en-tête (elle défile avec la page : elle ne gêne pas la lecture) ---- */
+.xmasGarland{
+    position: absolute;
+    top: 60px; /* hauteur de l'en-tête */
+    left: 0;
+    right: 0;
+    height: 30px;
+    z-index: 999; /* sous l'en-tête (1000) et les menus (1001), sous le pied de page (2000) */
+    background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%2230%22 viewBox=%220 0 100 30%22%3E%3Cpath d=%22M0 2Q25 20 50 2Q75 20 100 2%22 fill=%22none%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22/%3E%3C/svg%3E") repeat-x 0 0 / 100px 30px;
+}
+/* Deux séries d'ampoules qui s'allument à tour de rôle */
+.xmasGarland::before,
+.xmasGarland::after{
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-repeat: repeat-x;
+    background-size: 100px 30px;
+    animation: xmasTwinkle 2.6s ease-in-out infinite alternate;
+}
+.xmasGarland::before{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%2230%22 viewBox=%220 0 100 30%22%3E%3Crect x=%2211.3%22 y=%228.75%22 width=%222.4%22 height=%223%22 fill=%22%23424242%22/%3E%3Ccircle cx=%2212.5%22 cy=%2215.75%22 r=%227%22 fill=%22%23e53935%22 opacity=%22.16%22/%3E%3Cellipse cx=%2212.5%22 cy=%2215.75%22 rx=%223.2%22 ry=%224.2%22 fill=%22%23e53935%22/%3E%3Ccircle cx=%2211.5%22 cy=%2214.15%22 r=%221%22 fill=%22%23fff%22 opacity=%22.65%22/%3E%3Crect x=%2236.3%22 y=%228.75%22 width=%222.4%22 height=%223%22 fill=%22%23424242%22/%3E%3Ccircle cx=%2237.5%22 cy=%2215.75%22 r=%227%22 fill=%22%23ffca28%22 opacity=%22.16%22/%3E%3Cellipse cx=%2237.5%22 cy=%2215.75%22 rx=%223.2%22 ry=%224.2%22 fill=%22%23ffca28%22/%3E%3Ccircle cx=%2236.5%22 cy=%2214.15%22 r=%221%22 fill=%22%23fff%22 opacity=%22.65%22/%3E%3Crect x=%2273.8%22 y=%2211.00%22 width=%222.4%22 height=%223%22 fill=%22%23424242%22/%3E%3Ccircle cx=%2275%22 cy=%2218.00%22 r=%227%22 fill=%22%2342a5f5%22 opacity=%22.16%22/%3E%3Cellipse cx=%2275%22 cy=%2218.00%22 rx=%223.2%22 ry=%224.2%22 fill=%22%2342a5f5%22/%3E%3Ccircle cx=%2274%22 cy=%2216.40%22 r=%221%22 fill=%22%23fff%22 opacity=%22.65%22/%3E%3C/svg%3E");
+}
+.xmasGarland::after{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%2230%22 viewBox=%220 0 100 30%22%3E%3Crect x=%2223.8%22 y=%2211.00%22 width=%222.4%22 height=%223%22 fill=%22%23424242%22/%3E%3Ccircle cx=%2225%22 cy=%2218.00%22 r=%227%22 fill=%22%2366bb6a%22 opacity=%22.16%22/%3E%3Cellipse cx=%2225%22 cy=%2218.00%22 rx=%223.2%22 ry=%224.2%22 fill=%22%2366bb6a%22/%3E%3Ccircle cx=%2224%22 cy=%2216.40%22 r=%221%22 fill=%22%23fff%22 opacity=%22.65%22/%3E%3Crect x=%2261.3%22 y=%228.75%22 width=%222.4%22 height=%223%22 fill=%22%23424242%22/%3E%3Ccircle cx=%2262.5%22 cy=%2215.75%22 r=%227%22 fill=%22%23fff3c4%22 opacity=%22.16%22/%3E%3Cellipse cx=%2262.5%22 cy=%2215.75%22 rx=%223.2%22 ry=%224.2%22 fill=%22%23fff3c4%22/%3E%3Ccircle cx=%2261.5%22 cy=%2214.15%22 r=%221%22 fill=%22%23fff%22 opacity=%22.65%22/%3E%3Crect x=%2286.3%22 y=%228.75%22 width=%222.4%22 height=%223%22 fill=%22%23424242%22/%3E%3Ccircle cx=%2287.5%22 cy=%2215.75%22 r=%227%22 fill=%22%2366bb6a%22 opacity=%22.16%22/%3E%3Cellipse cx=%2287.5%22 cy=%2215.75%22 rx=%223.2%22 ry=%224.2%22 fill=%22%2366bb6a%22/%3E%3Ccircle cx=%2286.5%22 cy=%2214.15%22 r=%221%22 fill=%22%23fff%22 opacity=%22.65%22/%3E%3C/svg%3E");
+    animation-delay: -1.3s;
+}
+@keyframes xmasTwinkle{
+    from{ opacity: 0.4; }
+    to{ opacity: 1; }
+}
+
+/* ---- Quelques flocons ---- */
+.xmasSnow{
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    z-index: 999; /* les flocons passent derrière l'en-tête et le pied de page */
+}
+.xmasSnow span{
+    position: absolute;
+    top: 0;
+    border-radius: 50%;
+    background-color: white;
+    will-change: transform;
+    animation-name: xmasFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@keyframes xmasFall{
+    from{ transform: translate3d(0, -5vh, 0); }
+    to{ transform: translate3d(var(--drift, 0px), 105vh, 0); }
+}
+@media screen and (max-width: 600px){
+    /* Sur téléphone, la guirlande est plus petite pour ne pas toucher les titres de page */
+    .xmasGarland{
+        height: 21px;
+        background-size: 70px 21px;
+    }
+    .xmasGarland::before,
+    .xmasGarland::after{
+        background-size: 70px 21px;
+    }
+    .xmasSnow span:nth-child(n+9){
+        display: none; /* moins de flocons sur téléphone */
+    }
+}
+
+/* ---- Bouton pour retirer la déco (dans le pied de page) ---- */
+.xmasToggle{
+    margin-left: 10px;
+    padding: 1px 8px;
+    font-size: 1em;
+    color: white;
+    background: transparent;
+    border: 1px solid white;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.xmasToggle:hover{
+    color: black;
+    background-color: rgb(255, 182, 182);
+}
+
+/* Pour les personnes qui demandent moins d'animations : guirlande fixe et pas de neige */
+@media (prefers-reduced-motion: reduce){
+    .xmasSnow{
+        display: none;
+    }
+    .xmasGarland::before,
+    .xmasGarland::after{
+        animation: none;
+    }
+}
+@media print{
+    .xmasDecor,
+    .xmasToggle{
+        display: none;
+    }
+}

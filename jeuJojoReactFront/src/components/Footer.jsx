@@ -1,10 +1,11 @@
 import React from 'react';
+import { DecorToggle } from './ChristmasDecor';
 
 // `children` : lignes supplémentaires affichées sous le copyright (ex. mention de la musique)
 const Footer = ({ children }) => {
     return (
         <footer>
-            <p>&copy; copyright Gillet Geoffrey 2022</p>
+            <p>&copy; copyright Gillet Geoffrey 2022 <DecorToggle /></p>
             {children}
         </footer>
     );

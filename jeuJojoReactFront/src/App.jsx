@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Accueil from './pages/Accueil';
+import { ChristmasDecor } from './components/ChristmasDecor';
 import './css/jeuJojo.css';
 
 // Chaque jeu n'est téléchargé que lorsqu'on ouvre sa page
@@ -23,6 +24,7 @@ const QuestionDuJour = lazy(() => import('./pages/QuestionDuJour'));
 function App() {
   return (
     <BrowserRouter>
+      <ChristmasDecor />
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Accueil />} />

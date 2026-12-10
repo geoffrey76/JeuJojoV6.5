@@ -5,6 +5,8 @@ import {
   QUESTIONS, START_DATE, brusselsDate, dayIndex, questionForDate, publicQuestion, checkAnswer, archive, wikiUrl, isDateString,
 } from './index.js';
 
+// Date située n jours après `date` (les tests suivent START_DATE : on peut la changer sans casser les tests)
+const addDays = (date, n) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const strip = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 //---------------------------------- La banque ----------------------------------
@@ -61,20 +63,21 @@ test('la date du jour suit l\'heure de Bruxelles (hiver et été)', () => {
 });
 
 test('une même date donne toujours la même question, et deux jours de suite sont différents', () => {
-  assert.equal(questionForDate('2026-12-20').id, questionForDate('2026-12-20').id);
-  assert.notEqual(questionForDate('2026-12-20').id, questionForDate('2026-12-21').id);
+  const day = addDays(START_DATE, 13);
+  assert.equal(questionForDate(day).id, questionForDate(day).id);
+  assert.notEqual(questionForDate(day).id, questionForDate(addDays(day, 1)).id);
 });
 
 test('la première question est posée le jour du lancement, et avant on reste sur la première', () => {
   assert.equal(dayIndex(START_DATE), 0);
   assert.equal(questionForDate(START_DATE).id, 1);
   assert.equal(questionForDate('2020-01-01').id, 1);
-  assert.equal(dayIndex('2026-12-08'), 1);
+  assert.equal(dayIndex(addDays(START_DATE, 1)), 1);
 });
 
 test('la série recommence quand la banque est épuisée', () => {
   const n = QUESTIONS.length;
-  const day = (offset) => new Date(Date.UTC(2026, 11, 7) + offset * 86_400_000).toISOString().slice(0, 10);
+  const day = (offset) => addDays(START_DATE, offset);
   assert.equal(questionForDate(day(n - 1)).id, n);
   assert.equal(questionForDate(day(n)).id, 1);
   // la série ne repasse jamais deux fois par la même question avant d'avoir tout vu
@@ -103,14 +106,14 @@ test('isDateString n\'accepte que AAAA-MM-JJ', () => {
 //---------------------------------- Réponses et archive ----------------------------------
 
 test('la question publique ne révèle ni la réponse ni l\'explication', () => {
-  const json = JSON.stringify(publicQuestion(questionForDate('2026-12-07')));
+  const json = JSON.stringify(publicQuestion(questionForDate(START_DATE)));
   assert.ok(!/answerIndex|explanation|wiki/.test(json));
-  const q = questionForDate('2026-12-07');
+  const q = questionForDate(START_DATE);
   assert.ok(!json.includes(q.explanation));
 });
 
 test('checkAnswer donne le bon verdict et le lien Wikipédia', () => {
-  const q = questionForDate('2026-12-07');
+  const q = questionForDate(START_DATE);
   const good = checkAnswer(q, q.answerIndex);
   assert.equal(good.correct, true);
   assert.equal(good.answerIndex, q.answerIndex);
@@ -126,10 +129,10 @@ test('wikiUrl : espaces, accents et apostrophes bien codés', () => {
 });
 
 test('archive : les jours précédents, du plus récent au plus ancien, avec réponses, jamais avant le lancement', () => {
-  const list = archive('2026-12-10', 7);
-  assert.equal(list.length, 3); // 9, 8 et 7 décembre seulement
-  assert.deepEqual(list.map((x) => x.date), ['2026-12-09', '2026-12-08', '2026-12-07']);
+  const list = archive(addDays(START_DATE, 3), 7);
+  assert.equal(list.length, 3); // les 3 jours depuis le lancement seulement
+  assert.deepEqual(list.map((x) => x.date), [addDays(START_DATE, 2), addDays(START_DATE, 1), START_DATE]);
   list.forEach((x) => assert.ok(x.explanation && x.link && Number.isInteger(x.answerIndex)));
   assert.equal(archive(START_DATE).length, 0);
-  assert.equal(archive('2027-01-20', 7).length, 7);
+  assert.equal(archive(addDays(START_DATE, 40), 7).length, 7);
 });
